@@ -1,7 +1,0 @@
-# MANUAL alternative to deploy/install.sh (which installs exactly this for you). One line is enough:
-# `tick` runs every 5 minutes and sends whatever is due (IST times from targets.yaml) and not yet sent,
-# retries failures, skips stale ones, and works whatever timezone the server uses.
-# Settings (NTFY_TOPIC, ROSTER_STATE_FILE, ...) are read from ROSTER_DIR/.env.
-#
-#   crontab -e   then paste (adjust the two paths):
-*/5 * * * * cd /opt/diet-roster/roster && /opt/diet-roster/.venv/bin/python -m roster tick >> /opt/diet-roster/logs/tick.log 2>&1
