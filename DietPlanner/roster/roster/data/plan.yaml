@@ -1,0 +1,80 @@
+# 15-day cycle. Each day: day type, dish id per slot (from foods.yaml), and a motivational line.
+# Backups B1-B4 are auto-picked per slot (carb-safe rule, see README). Pin one with
+#   backups: {lunch: {outside: out_mini_meals}}
+day_types:
+  millet_roti:
+    label: "Millet / roti day"
+    workout: "Brisk walk 40 min + 10 min mobility"
+    burn_kcal: 230
+    logic: "Carbs come from whole-grain roti or millets (high fibre, low GI). Longer cardio burns more glucose when carbs are higher-fibre."
+  rice_light:
+    label: "Rice-light day"
+    workout: "Bodyweight strength 25 min (squats, wall push-ups, chair dips, glute bridges) + 15 min yoga"
+    burn_kcal: 180
+    logic: "A small (¾ cup) brown or parboiled rice portion keeps South-Indian meals possible. Strength work builds muscle, and muscle soaks up glucose for up to 24-48 h."
+  active_rest:
+    label: "Active-rest day"
+    workout: "Easy walk 30 min + 15 min stretching"
+    burn_kcal: 130
+    logic: "Recovery day: lighter movement keeps insulin sensitivity up without fatigue. Same food rules, no skipped meals."
+daily_must: "10-minute walk after lunch AND after dinner (lowers post-meal sugar)."
+
+days:
+  - {day: 1,  type: millet_roti, early: methi_almond,    breakfast: besan_chilla,       mid_morning: apple_peanuts   , lunch: phulka_dal_lauki,   snack: chana_sundal,       dinner: millet_khichdi,        bedtime: turmeric_milk,
+     motivation: "Day 1. You don't have to be perfect, just consistent. Today sets the rhythm."}
+  - {day: 2,  type: rice_light,  early: cinnamon_walnut, breakfast: ragi_dosa,          mid_morning: roasted_chana,    lunch: brownrice_sambar,   snack: paneer_tikka_snack, dinner: roti_veg_dal,          bedtime: turmeric_milk,
+     motivation: "Every reading is information, not a judgement. Write it down and keep going."}
+  - {day: 3,  type: millet_roti, early: methi_almond,    breakfast: moong_chilla,       mid_morning: apple_peanuts,    lunch: jowar_rajma,        snack: tomato_dal_soup,    dinner: adai_avial,            bedtime: turmeric_milk,
+     motivation: "Small plates, slow chewing, steady sugar. You're building a habit, not following a diet."}
+  - {day: 4,  type: rice_light,  early: cinnamon_walnut, breakfast: oats_idli,          mid_morning: sprouts_chaat,    lunch: rasam_kootu,        snack: makhana_peanuts,    dinner: paneer_capsicum_jowar, bedtime: turmeric_milk,
+     motivation: "Muscles are your best sugar sponge. Today's strength session counts double."}
+  - {day: 5,  type: millet_roti, early: methi_almond,    breakfast: dalia_upma,         mid_morning: orange_almonds,   lunch: bajra_palak_paneer, snack: chana_sundal,       dinner: soya_curry,            bedtime: turmeric_milk,
+     motivation: "Five days in. Notice how you feel after meals: that's your body thanking you."}
+  - {day: 6,  type: rice_light,  early: cinnamon_walnut, breakfast: pesarattu,          mid_morning: apple_peanuts   , lunch: curdrice_sundal,    snack: peanut_chaat,       dinner: soya_curry,            bedtime: turmeric_milk,
+     motivation: "Cravings pass in about 15 minutes. Drink water, walk, then decide."}
+  - {day: 7,  type: active_rest, early: methi_almond,    breakfast: paneer_bhurji_roti, mid_morning: roasted_chana,    lunch: millet_lemon_kootu, snack: tomato_dal_soup,    dinner: oats_moong_khichdi,    bedtime: turmeric_milk,
+     motivation: "One week done! Rest is part of the plan. Review your sugar log today."}
+  - {day: 8,  type: rice_light,  early: cinnamon_walnut, breakfast: millet_pongal,      mid_morning: apple_peanuts,    lunch: brownrice_sambar,   snack: paneer_tikka_snack, dinner: roti_veg_dal,          bedtime: turmeric_milk,
+     motivation: "Week two: same rules, more confidence. You already know these recipes."}
+  - {day: 9,  type: millet_roti, early: methi_almond,    breakfast: moong_chilla,       mid_morning: apple_peanuts,    lunch: phulka_chole,       snack: makhana_peanuts,    dinner: adai_avial,            bedtime: turmeric_milk,
+     motivation: "Protein at every meal keeps you full and your sugar flatter. Check your plate."}
+  - {day: 10, type: rice_light,  early: cinnamon_walnut, breakfast: ragi_dosa,          mid_morning: orange_almonds,   lunch: rasam_kootu,        snack: chana_sundal,       dinner: soya_curry,            bedtime: turmeric_milk,
+     motivation: "Ten days of showing up. That's discipline, and it beats motivation every time."}
+  - {day: 11, type: millet_roti, early: methi_almond,    breakfast: moong_chilla,       mid_morning: guava_buttermilk, lunch: jowar_rajma,        snack: peanut_chaat,       dinner: millet_khichdi,        bedtime: turmeric_milk,
+     motivation: "Eating out? Use the Backup 1 column. A plan B is still a plan."}
+  - {day: 12, type: rice_light,  early: cinnamon_walnut, breakfast: oats_idli,          mid_morning: roasted_chana,    lunch: curdrice_sundal,    snack: paneer_tikka_snack, dinner: methi_thepla,          bedtime: turmeric_milk,
+     motivation: "Sleep 7 hours tonight: poor sleep raises tomorrow's fasting sugar."}
+  - {day: 13, type: millet_roti, early: methi_almond,    breakfast: pesarattu,          mid_morning: apple_peanuts,    lunch: bajra_palak_paneer, snack: tomato_dal_soup,    dinner: oats_moong_khichdi,    bedtime: turmeric_milk,
+     motivation: "Compare this week's readings with last week's. Progress hides in the numbers."}
+  - {day: 14, type: active_rest, early: cinnamon_walnut, breakfast: dalia_upma,         mid_morning: sprouts_chaat,    lunch: brownrice_sambar,   snack: makhana_peanuts,    dinner: paneer_capsicum_jowar, bedtime: turmeric_milk,
+     motivation: "Two weeks strong. Plan tomorrow's groceries and prep: soak, sprout, chop."}
+  - {day: 15, type: millet_roti, early: methi_almond,    breakfast: paneer_bhurji_roti, mid_morning: orange_almonds,   lunch: millet_lemon_kootu, snack: chana_sundal,       dinner: roti_veg_dal,          bedtime: turmeric_milk,
+     motivation: "Cycle complete! Share the sugar log with your doctor, then start Day 1 again."}
+
+# Rotated 3 per day.
+do_pool:
+  - "Check fasting sugar before water or tea"
+  - "Drink 2.5-3 L water across the day"
+  - "Eat salad/vegetables first, then protein, then carbs"
+  - "Walk 10 minutes after lunch and dinner"
+  - "Eat dinner by 8:30 pm"
+  - "Keep a 15 g fast-sugar pack (glucose tabs) with you"
+  - "Soak/sprout tomorrow's dal or moong tonight"
+  - "Log all three sugar readings in the sheet"
+  - "Take medicines exactly as prescribed"
+  - "Sleep 7-8 hours"
+  - "Chew slowly: 20 minutes per main meal"
+  - "Check your feet daily for cuts or blisters"
+avoid_pool:
+  - "Sugar, jaggery, honey in tea/coffee"
+  - "Fruit juices and packaged drinks"
+  - "Maida: white bread, naan, biscuits"
+  - "Fried snacks: samosa, pakora, namkeen"
+  - "Skipping meals (risk of low sugar)"
+  - "White rice refills / large rice portions"
+  - "Potato, sabudana, poha in large portions"
+  - "Sweets and mithai, even 'sugar-free' ones in excess"
+  - "Exercising when sugar < 100 or > 250 mg/dL"
+  - "Late-night snacking after dinner"
+  - "Mango, banana, chikoo, grapes in large amounts"
+  - "Sweetened curd, flavoured yoghurt, lassi with sugar"
