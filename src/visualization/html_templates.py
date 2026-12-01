@@ -129,6 +129,7 @@ def render_home_section(
             <div class="landing-cta">
                 <button type="button" class="btn-primary" data-goto-section="timetable">View weekly timetable</button>
                 <button type="button" class="btn-secondary" data-goto-section="analytics">Analytics &amp; insights</button>
+                <button type="button" class="btn-secondary" data-module="meals" data-goto-section="meals-dashboard">Home meal planner</button>
             </div>
         </div>
         <div id="home-kpi-row" class="kpi-grid landing-kpis"></div>
@@ -508,6 +509,97 @@ def render_dataset_summary(
     """
 
 
+def render_timetable_type_switch() -> str:
+    return """
+    <div class="timetable-type-switch no-print" role="group" aria-label="Timetable type">
+        <span class="timetable-type-label">Timetable type</span>
+        <button type="button" class="timetable-type-btn active" data-app-module="school" aria-pressed="true">School</button>
+        <button type="button" class="timetable-type-btn" data-app-module="meals" aria-pressed="false">Home meals</button>
+    </div>
+    """
+
+
+def render_meals_sections() -> str:
+    return """
+    <section id="section-meals-dashboard" class="page-section meals-module-section">
+        <div class="meals-page-head">
+            <h2>Home Meal Planner</h2>
+            <p class="muted section-lead">Weekly vegetarian meal timetable with approximate nutrition.</p>
+        </div>
+        <p class="nutrition-disclaimer muted" id="meals-global-disclaimer"></p>
+        <div id="meals-api-banner" class="meals-banner" hidden></div>
+        <h3 class="subsection-title">Today&apos;s meals</h3>
+        <div id="meals-today-grid" class="meals-today-grid"></div>
+        <h3 class="subsection-title">Today&apos;s nutrition</h3>
+        <div id="meals-today-nutrition" class="kpi-grid meals-nutrition-kpis"></div>
+        <div class="meals-calorie-bar-wrap panel">
+            <div class="meals-calorie-bar-head">
+                <strong>Today&apos;s calories</strong>
+                <span id="meals-calorie-bar-label" class="muted"></span>
+            </div>
+            <div class="meals-calorie-bar-track"><div id="meals-calorie-bar-fill" class="meals-calorie-bar-fill"></div></div>
+        </div>
+        <div class="meals-toolbar">
+            <button type="button" class="btn-primary" id="btn-generate-meal-plan">Generate weekly meal plan</button>
+            <button type="button" class="btn-secondary" data-goto-section="meals-weekly">View full week</button>
+            <button type="button" class="btn-text" data-goto-section="meals-search">Search recipes</button>
+        </div>
+        <h3 class="subsection-title">Weekly meal plan</h3>
+        <div id="meals-weekly-preview" class="meals-weekly-wrap"></div>
+        <div id="meals-weekly-chart" class="meals-week-chart panel"></div>
+    </section>
+
+    <section id="section-meals-weekly" class="page-section meals-module-section">
+        <h2>Weekly meal timetable</h2>
+        <p class="muted section-lead">Monday through Sunday — breakfast, lunch, snack, and dinner.</p>
+        <div id="meals-weekly-full" class="meals-weekly-wrap"></div>
+        <div id="meals-weekly-mobile" class="meals-day-cards"></div>
+    </section>
+
+    <section id="section-meals-search" class="page-section meals-module-section">
+        <h2>Recipe search</h2>
+        <div class="meals-search-toolbar panel">
+            <label>Search
+                <input type="search" id="meals-search-input" placeholder="Paneer, dal, breakfast…" autocomplete="off">
+            </label>
+            <label>Meal type
+                <select id="meals-filter-type">
+                    <option value="">Any</option>
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="snack">Snack</option>
+                    <option value="dinner">Dinner</option>
+                </select>
+            </label>
+            <label>Cuisine
+                <select id="meals-filter-cuisine">
+                    <option value="">Any</option>
+                    <option value="indian">Indian</option>
+                    <option value="other">Other vegetarian</option>
+                </select>
+            </label>
+            <label>Prep time
+                <select id="meals-filter-time">
+                    <option value="">Any</option>
+                    <option value="15">&lt; 15 min</option>
+                    <option value="30">&lt; 30 min</option>
+                    <option value="60">&lt; 60 min</option>
+                </select>
+            </label>
+            <label>Max calories
+                <input type="number" id="meals-filter-max-cal" min="0" step="50" placeholder="e.g. 500">
+            </label>
+            <label class="meals-checkbox-label">
+                <input type="checkbox" id="meals-filter-high-protein"> High protein (15g+)
+            </label>
+            <button type="button" class="btn-primary" id="meals-search-btn">Search</button>
+        </div>
+        <div id="meals-search-results" class="meals-search-results"></div>
+        <div id="meals-search-empty" class="muted" hidden>No recipes matched. Try another term or filter.</div>
+    </section>
+    """
+
+
 def build_dashboard_html(
     page_title: str,
     gantt_html: str,
@@ -543,6 +635,7 @@ def build_dashboard_html(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="meal-api-base" content="">
     <title>{escape_text(page_title)}</title>
     {render_head_extras()}
     <link rel="stylesheet" href="style.css">
@@ -554,8 +647,9 @@ def build_dashboard_html(
         <span class="site-title">{escape_text(PROJECT_TITLE)}</span>
     </div>
     <div class="header-actions">
+        {render_timetable_type_switch()}
         <button type="button" class="btn-appearance" id="btn-appearance" aria-expanded="false" aria-controls="appearance-panel">Appearance</button>
-        <nav class="top-nav" aria-label="Main">
+        <nav class="top-nav nav-school" aria-label="School timetable">
             <button type="button" class="top-nav-link active" data-section="home">Home</button>
             <button type="button" class="top-nav-link" data-section="timetable">Timetable</button>
             <button type="button" class="top-nav-link" data-section="analytics">Analytics</button>
@@ -563,6 +657,12 @@ def build_dashboard_html(
             <button type="button" class="top-nav-link" data-section="teachers">Teachers</button>
             <button type="button" class="top-nav-link" data-section="rooms">Rooms</button>
             <button type="button" class="top-nav-link" data-section="gantt">Gantt</button>
+            <button type="button" class="top-nav-link" data-section="about">About</button>
+        </nav>
+        <nav class="top-nav nav-meals" aria-label="Home meals" hidden>
+            <button type="button" class="top-nav-link" data-section="meals-dashboard">Dashboard</button>
+            <button type="button" class="top-nav-link" data-section="meals-weekly">Weekly plan</button>
+            <button type="button" class="top-nav-link" data-section="meals-search">Search</button>
             <button type="button" class="top-nav-link" data-section="about">About</button>
         </nav>
     </div>
@@ -686,6 +786,8 @@ def build_dashboard_html(
         </details>
     </section>
 
+    {render_meals_sections()}
+
     <!-- ABOUT -->
     <section id="section-about" class="page-section">
         <h2>About</h2>
@@ -704,6 +806,7 @@ def build_dashboard_html(
 <div id="cell-tooltip" class="cell-tooltip no-print" hidden></div>
 
 <script id="dashboard-data" type="application/json">{json_script}</script>
+<script src="meals.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

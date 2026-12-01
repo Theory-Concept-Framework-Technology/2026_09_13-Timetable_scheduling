@@ -68,6 +68,7 @@ SERVE_ARTIFACT_NAMES = (
     "timetable_gantt.html",
     "style.css",
     "app.js",
+    "meals.js",
     "optimization_summary.json",
 )
 
@@ -82,7 +83,7 @@ def clean_dashboard_artifacts() -> None:
         path = OUTPUT_DIR / name
         if path.is_file():
             path.unlink()
-    for name in ("timetable_gantt.html", "style.css", "app.js"):
+    for name in ("timetable_gantt.html", "style.css", "app.js", "meals.js"):
         path = OUTPUT_DIR / name
         if path.is_file():
             path.unlink()
@@ -115,7 +116,7 @@ def prune_output_to_serve_set() -> None:
 
 def copy_web_assets() -> None:
     OUTPUT_DIR.mkdir(exist_ok=True)
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "app.js", "meals.js"):
         src = WEB_DIR / name
         if src.is_file():
             shutil.copy2(src, OUTPUT_DIR / name)

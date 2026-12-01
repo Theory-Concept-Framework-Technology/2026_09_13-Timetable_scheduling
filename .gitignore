@@ -41,4 +41,8 @@ Thumbs.db
 # Local deploy env (copy from Deploy/.env.example)
 Deploy/.env
 
+# Meal planner secrets and cache
+.env
+data/
+
 .cursor\plans

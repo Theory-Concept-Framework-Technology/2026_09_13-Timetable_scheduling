@@ -14,6 +14,10 @@ services:
 
     restart: unless-stopped
 
+    depends_on:
+      meal-api:
+        condition: service_healthy
+
     ports:
       - "${APP_PORT:-8090}:80"
 
@@ -41,6 +45,54 @@ services:
       - "app=school-timetable-fresh"
       - "project=school-timetable"
       - "tier=application"
+
+  meal-api:
+
+    build:
+      context: .
+      dockerfile: Dockerfile.meal-api
+
+    container_name: school-meal-api
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      MEAL_DB_PATH: /app/data/meals.db
+      MEAL_CACHE_DIR: /app/data/meal_cache
+
+    volumes:
+      - meal_api_data:/app/data
+
+    expose:
+      - "8000"
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/meals/health')"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+    networks:
+      - timetable-network
+
+    labels:
+      - "app=school-meal-api"
+      - "project=school-timetable"
+      - "tier=api"
+
+
+volumes:
+  meal_api_data:
 
 
 networks:

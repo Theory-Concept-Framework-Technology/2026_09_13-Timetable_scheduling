@@ -1129,6 +1129,16 @@ html[data-theme="midnight-scholar"] .btn-primary {
         display: inline;
     }
 
+    .meals-weekly-wrap {
+        display: none;
+    }
+
+    .meals-day-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
     .bar-row {
         grid-template-columns: 1fr;
     }
@@ -1136,4 +1146,294 @@ html[data-theme="midnight-scholar"] .btn-primary {
     .site-main {
         padding: 12px;
     }
+}
+
+/* ============================================================
+   HOME MEAL PLANNER
+   ============================================================ */
+
+.timetable-type-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+    flex-wrap: wrap;
+}
+
+.timetable-type-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.timetable-type-btn {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.timetable-type-btn.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+}
+
+.meals-banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.meals-banner-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.meals-banner-warn {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+
+.nutrition-disclaimer {
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.meals-today-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.meal-card {
+    text-align: left;
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: box-shadow 0.15s ease;
+}
+
+.meal-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.meal-card-img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 4px;
+}
+
+.meal-card-img-placeholder {
+    background: linear-gradient(135deg, var(--color-surface-muted), var(--color-border));
+}
+
+.meal-card-time {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.meal-card-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.meals-calorie-bar-track {
+    height: 12px;
+    background: var(--color-surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.meals-calorie-bar-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: 999px;
+    width: 0;
+    transition: width 0.3s ease;
+}
+
+.meals-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.meals-weekly-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+}
+
+.meals-grid-row {
+    display: grid;
+    grid-template-columns: 110px repeat(7, minmax(100px, 1fr));
+    border-bottom: 1px solid var(--color-border);
+}
+
+.meals-grid-row:last-child {
+    border-bottom: none;
+}
+
+.meals-grid-head {
+    background: var(--color-surface-muted);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.meals-grid-corner,
+.meals-grid-meal-type,
+.meals-grid-day,
+.meals-grid-cell {
+    padding: 10px 8px;
+    border-right: 1px solid var(--color-border);
+}
+
+.meals-grid-cell {
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.meals-grid-cell:hover {
+    background: var(--color-surface-muted);
+}
+
+.meals-grid-meal-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.meals-grid-kcal {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.meals-day-cards {
+    display: none;
+}
+
+.meals-day-card h3 {
+    margin-top: 0;
+}
+
+.meals-day-meal {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: var(--color-surface-muted);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 6px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.meals-search-toolbar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.meals-search-toolbar label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.meals-search-toolbar input,
+.meals-search-toolbar select {
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.meals-search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.meal-search-card {
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.meals-week-chart-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 48px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.meals-week-chart-bar {
+    height: 8px;
+    background: var(--color-surface-muted);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.meals-week-chart-bar div {
+    height: 100%;
+    background: var(--color-accent);
+}
+
+.meals-skeleton .skeleton-line {
+    display: block;
+    height: 12px;
+    background: var(--color-surface-muted);
+    border-radius: 4px;
+    animation: meals-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes meals-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.recipe-detail-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.meals-checkbox-label {
+    flex-direction: row !important;
+    align-items: center;
+    text-transform: none !important;
+    font-size: 13px !important;
 }

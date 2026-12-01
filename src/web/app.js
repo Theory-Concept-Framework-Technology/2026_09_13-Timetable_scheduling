@@ -6,7 +6,8 @@
         font: "sts-font",
         borderMode: "sts-border-mode",
         fillColors: "sts-colors-fill",
-        borderColors: "sts-colors-border"
+        borderColors: "sts-colors-border",
+        appModule: "sts-app-module"
     };
 
     function loadDashboardData() {
@@ -516,7 +517,21 @@
     }
 
     function navigateToSection(section) {
+        var activeModule = document.body.getAttribute("data-app-module") || "school";
+        if (section.indexOf("meals-") === 0) {
+            setAppModule("meals");
+            activeModule = "meals";
+        } else if (section !== "about" && section !== "home") {
+            if (activeModule === "meals" && section.indexOf("meals-") !== 0) {
+                setAppModule("school");
+            }
+        }
+
         document.querySelectorAll(".top-nav-link").forEach(function (b) {
+            var nav = b.closest(".top-nav");
+            if (nav && nav.hidden) {
+                return;
+            }
             b.classList.toggle("active", b.getAttribute("data-section") === section);
         });
         document.querySelectorAll(".page-section").forEach(function (sec) {
@@ -526,8 +541,62 @@
         if (target) {
             target.classList.add("active");
         }
+        if (window.HomeMealsPlanner && window.HomeMealsPlanner.onSectionShown) {
+            window.HomeMealsPlanner.onSectionShown(section);
+        }
         hideTooltip();
         closeAppearancePanel();
+    }
+
+    function setAppModule(module) {
+        module = module === "meals" ? "meals" : "school";
+        document.body.setAttribute("data-app-module", module);
+        try {
+            localStorage.setItem(STORAGE.appModule, module);
+        } catch (e) {
+            /* ignore */
+        }
+        var schoolNav = document.querySelector(".nav-school");
+        var mealsNav = document.querySelector(".nav-meals");
+        if (schoolNav) {
+            schoolNav.hidden = module === "meals";
+        }
+        if (mealsNav) {
+            mealsNav.hidden = module !== "meals";
+        }
+        document.querySelectorAll(".timetable-type-btn").forEach(function (btn) {
+            var isActive = btn.getAttribute("data-app-module") === module;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+    }
+
+    function initModuleSwitch() {
+        var stored = "school";
+        try {
+            stored = localStorage.getItem(STORAGE.appModule) || "school";
+        } catch (e) {
+            /* ignore */
+        }
+        setAppModule(stored);
+
+        document.querySelectorAll(".timetable-type-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var module = btn.getAttribute("data-app-module");
+                setAppModule(module);
+                if (module === "meals") {
+                    navigateToSection("meals-dashboard");
+                } else {
+                    navigateToSection("home");
+                }
+            });
+        });
+
+        document.querySelectorAll("[data-module=\"meals\"]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                setAppModule("meals");
+            });
+        });
     }
 
     function initNavigation() {
@@ -994,13 +1063,14 @@
     function init() {
         initPrefsFromStorage();
         initSplash();
+        initModuleSwitch();
+        initNavigation();
+        initModal();
+        initPrint();
         if (!data) {
             return;
         }
         initAppearance();
-        initNavigation();
-        initModal();
-        initPrint();
         populateFilters();
         bindFilters();
         renderHomeKpis();

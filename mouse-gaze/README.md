@@ -6,10 +6,10 @@ A small Pygame window with a girl whose eyes and head follow the mouse. The poin
 
 ```powershell
 cd C:\Users\shukl\mouse-gaze
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
+run.bat
 ```
+
+`run.bat` checks Python, creates `.venv` if needed, installs dependencies, and opens version 2. `run.bat v1` opens the original drawn character instead.
 
 Esc or the window close button quits. The window can be resized; she stays inside it.
 
@@ -36,3 +36,23 @@ The drawn girl is the default. To use your own art, copy `assets/character.examp
 Remove `assets/character.json` to go back to the drawn girl.
 
 To supply a different character in code, implement `mouse_gaze.character.Character` and return it from `create_character` in `mouse_gaze/factory.py`. `GazeMotion` in `mouse_gaze/motion.py` is the shared eye/head spring.
+
+## Deploy
+
+The image runs the window on a virtual display, so a server does not need a monitor. Global mouse tracking stays on Windows; inside Linux the character follows the pointer in its own display.
+
+```powershell
+docker build -t mouse-gaze:latest .
+docker run --rm -e SDL_VIDEODRIVER=dummy mouse-gaze:latest python scripts/smoke_test.py
+docker compose up -d --build
+```
+
+Jenkins pipeline job `mouse-gaze` builds that image, runs `scripts/smoke_test.py`, and restarts the container only when the build is started with **DEPLOY** checked. The job definition is `Jenkinsfile`. Register it on http://143.244.128.22:8081/ after this repo is pushed somewhere Jenkins can clone:
+
+```powershell
+$env:JENKINS_USER = "your-username"
+$env:JENKINS_API_TOKEN = "your-api-token"
+.\jenkins\create-pipeline.ps1 -GitUrl "https://example.com/you/mouse-gaze.git" -GitBranch "*/master"
+```
+
+Use an API token from Jenkins (**User → Security → Add new token**). The agent that runs the job needs Docker.
