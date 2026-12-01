@@ -1,0 +1,4 @@
+# Shell scripts run in Linux containers / on the server: they must keep LF endings even when checked out on Windows
+*.sh text eol=lf
+Jenkinsfile text eol=lf
+Dockerfile text eol=lf

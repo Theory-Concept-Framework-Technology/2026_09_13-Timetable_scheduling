@@ -48,6 +48,7 @@ To extend the plan with Claude or another AI, use the prompts in [roster/PROMPT.
 
 ## 2. Alerts: go live on the server
 > Full runbook with measured load, status page and troubleshooting: **[deploy/README.md](deploy/README.md)**.
+> **Docker + Jenkins deploy (self-hosted ntfy, DigitalOcean): [deploy/JENKINS.md](deploy/JENKINS.md).**
 > What you see on a phone (messages, tables, screenshots): **[deploy/PHONE.md](deploy/PHONE.md)**.
 
 | Time (IST) | Alert | Content |
