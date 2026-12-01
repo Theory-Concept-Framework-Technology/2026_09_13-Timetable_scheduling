@@ -56,7 +56,7 @@ pipeline {
     }
 
     stage('Deploy') {
-      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
+      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2'} }
       steps {
         withCredentials([
           string(credentialsId: 'diet-ntfy-topic',    variable: 'NTFY_TOPIC'),
@@ -89,7 +89,7 @@ pipeline {
     }
 
     stage('Verify') {
-      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
+      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2'} }
       steps {
         withCredentials([
           string(credentialsId: 'diet-ntfy-topic', variable: 'NTFY_TOPIC'),
