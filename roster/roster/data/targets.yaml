@@ -34,6 +34,9 @@ alerts:
 # Monthly grocery list + workbook, sent as an ntfy attachment on this day of the month
 monthly_grocery: {day: 1, time: "09:00"}
 
+# Weekly sugar summary + trend card (weekday 0=Mon .. 6=Sun). Sent only if readings were logged that week.
+weekly_trend: {weekday: 6, time: "21:00"}
+
 safety:
   - "Values are approximate. This plan is general guidance, not medical advice. Review it with your doctor, especially if you take insulin or sulfonylureas (risk of low sugar)."
   - "If sugar < 70 mg/dL: take 15 g fast sugar (3-4 glucose tablets or ½ glass juice), re-check in 15 min, repeat if still low."

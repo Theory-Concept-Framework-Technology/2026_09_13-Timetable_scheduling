@@ -1,6 +1,6 @@
 # Diet roster alert worker. Build from the repo root:  docker build -t diet-roster .
 # One small process: every 5 min it runs `roster tick` (sends the alerts that are due, once) and
-# every 15 min rebuilds the status page. ~50 MB RAM.
+# every 15 min rebuilds the status page. Sends Telegram cards (Pillow) and reads replies. ~50-65 MB RAM.
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -8,12 +8,13 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     TZ=Asia/Kolkata \
-    ROSTER_STATE_FILE=/data/state.json
+    ROSTER_STATE_FILE=/data/state.json \
+    SUGAR_LOG_FILE=/data/sugar_log.csv
 
 WORKDIR /build
 COPY roster/pyproject.toml ./roster/pyproject.toml
 COPY roster/roster ./roster/roster
-RUN pip install ./roster && rm -rf /build
+RUN pip install "./roster[cards]" && rm -rf /build
 
 RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown app:app /data
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh

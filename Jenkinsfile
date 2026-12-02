@@ -1,12 +1,12 @@
-// CI/CD for the diet-roster alerts: test -> build image -> deploy (ntfy + worker) on the DigitalOcean droplet.
+// CI/CD for the diet-roster alerts: test -> build image -> deploy the Telegram worker on the DigitalOcean droplet.
 //
 // Assumes Jenkins runs ON the droplet (143.244.128.22) and the `jenkins` user can run docker
-// (one-time setup: deploy/server-setup.sh, full runbook: deploy/JENKINS.md).
+// (one-time setup: deploy/server-setup.sh, full runbook: deploy/JENKINS.md, bot setup: telegram/01_SETUP.md).
 //
 // Jenkins credentials (Manage Jenkins -> Credentials -> "Secret text"):
-//   diet-ntfy-topic      private topic name, e.g. diet-<random 20+ chars>
-//   diet-ntfy-password   password of the ntfy login "diet" (used in the phone app)
-//   diet-ntfy-token      access token for the worker: "tk_" + exactly 29 chars [a-z0-9]
+//   diet-telegram-token     bot token from @BotFather (treat as a password)
+//   diet-telegram-chat-id   the family group's id (negative number). First build: use 0, then run
+//                           `docker exec diet-roster-1 python -m roster telegram-whoami` and update it.
 pipeline {
   agent any
 
@@ -19,15 +19,12 @@ pipeline {
 
   parameters {
     string(name: 'START_DATE', defaultValue: '', description: 'Plan day 1 (YYYY-MM-DD). Empty = keep roster/data/targets.yaml')
-    booleanParam(name: 'SEND_TEST', defaultValue: false, description: 'Send one "connected" test notification after deploy')
-    string(name: 'UPSTREAM', defaultValue: '', description: 'iPhone only: https://ntfy.sh (instant delivery). Android: leave empty')
+    booleanParam(name: 'SEND_TEST', defaultValue: false, description: 'Send one "Telegram connected" test card after deploy')
+    string(name: 'ALLOWED_USER_IDS', defaultValue: '', description: 'Optional comma list of Telegram user ids allowed to log readings. Empty = any group member')
+    booleanParam(name: 'SILENT_MEALS', defaultValue: false, description: 'Meal cards arrive without sound (sugar checks always ring)')
   }
 
   environment {
-    SERVER_IP = '143.244.128.22'
-    NTFY_PORT = '8095'
-    NTFY_IMAGE = 'binwiederhier/ntfy:v2.38.2'
-    NTFY_USER = 'diet'
     COMPOSE = 'docker compose -p diet -f docker-compose.prod.yml'
     IMAGE_TAG = "${env.BUILD_NUMBER}"
   }
@@ -56,32 +53,24 @@ pipeline {
     }
 
     stage('Deploy') {
-      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2'} }
+      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2' || env.BRANCH_NAME == 'dev' || env.BRANCH_NAME == 'DietPlanner_telegram_deploy'} }
       steps {
         withCredentials([
-          string(credentialsId: 'diet-ntfy-topic',    variable: 'NTFY_TOPIC'),
-          string(credentialsId: 'diet-ntfy-password', variable: 'NTFY_PASSWORD'),
-          string(credentialsId: 'diet-ntfy-token',    variable: 'NTFY_TOKEN')
+          string(credentialsId: 'diet-telegram-token',   variable: 'TELEGRAM_BOT_TOKEN'),
+          string(credentialsId: 'diet-telegram-chat-id', variable: 'TELEGRAM_CHAT_ID')
         ]) {
           sh '''
             set +x
             set -eu
-            case "$NTFY_TOKEN" in tk_*) [ "${#NTFY_TOKEN}" -eq 32 ] || { echo "diet-ntfy-token must be tk_ + 29 chars"; exit 1; } ;; *) echo "diet-ntfy-token must start with tk_"; exit 1 ;; esac
+            case "$TELEGRAM_BOT_TOKEN" in [0-9]*:*) ;; *) echo "diet-telegram-token does not look like a BotFather token (123456789:AAH...)"; exit 1 ;; esac
+            case "$TELEGRAM_CHAT_ID" in -[0-9]*|[0-9]*) ;; *) echo "diet-telegram-chat-id must be a number (negative for groups)"; exit 1 ;; esac
 
-            # ntfy provisions its users from env; it wants a bcrypt hash, not the plain password
-            # (the command reads the password and its confirmation from stdin)
-            HASH=$(printf '%s\\n%s\\n' "$NTFY_PASSWORD" "$NTFY_PASSWORD" | docker run --rm -i "$NTFY_IMAGE" user hash 2>/dev/null | tr -d ' \\r' | grep -o '\\$2[aby]\\$[^ ]*' | tail -n 1)
-            case "$HASH" in '$2'*) ;; *) echo "could not hash the ntfy password"; exit 1 ;; esac
-
-            export NTFY_BASE_URL="http://${SERVER_IP}:${NTFY_PORT}"
-            export NTFY_AUTH_USERS="${NTFY_USER}:${HASH}:user"
-            export NTFY_AUTH_ACCESS="${NTFY_USER}:${NTFY_TOPIC}:rw"
-            export NTFY_AUTH_TOKENS="${NTFY_USER}:${NTFY_TOKEN}:roster-worker"
-            export NTFY_UPSTREAM_BASE_URL="${UPSTREAM}"
+            export TELEGRAM_ALLOWED_USER_IDS="${ALLOWED_USER_IDS}"
+            export TELEGRAM_SILENT_MEALS="${SILENT_MEALS}"
             export ROSTER_START_DATE="${START_DATE}"
 
-            set -x
             ${COMPOSE} config --quiet
+            set -x
             ${COMPOSE} up -d --build --remove-orphans
           '''
         }
@@ -89,44 +78,33 @@ pipeline {
     }
 
     stage('Verify') {
-      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2'} }
+      when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'DietPlanner_v2' || env.BRANCH_NAME == 'dev' || env.BRANCH_NAME == 'DietPlanner_telegram_deploy'} }
       steps {
         withCredentials([
-          string(credentialsId: 'diet-ntfy-topic', variable: 'NTFY_TOPIC'),
-          string(credentialsId: 'diet-ntfy-token', variable: 'NTFY_TOKEN')
+          string(credentialsId: 'diet-telegram-chat-id', variable: 'TELEGRAM_CHAT_ID')
         ]) {
           sh '''
             set +x
             set -eu
-            # 1. ntfy answers on its public port
-            for i in $(seq 1 30); do
-              curl -fsS "http://127.0.0.1:${NTFY_PORT}/v1/health" | grep -q '"healthy":true' && break
-              [ "$i" = 30 ] && { echo "ntfy never became healthy"; docker logs --tail 50 diet-ntfy-1; exit 1; }
-              sleep 2
-            done
-            echo "ntfy healthy"
-
-            # 2. anonymous access must be refused (otherwise the topic is public)
-            code=$(curl -s -o /dev/null -w '%{http_code}' -d probe "http://127.0.0.1:${NTFY_PORT}/${NTFY_TOPIC}")
-            [ "$code" = 401 ] || [ "$code" = 403 ] || { echo "anonymous publish returned $code, expected 401/403"; exit 1; }
-            echo "anonymous publish refused ($code)"
-
-            # 3. the token works
-            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${NTFY_TOKEN}" -d "Jenkins build ${BUILD_NUMBER}: deploy ok" -H "Title: diet-roster deployed" "http://127.0.0.1:${NTFY_PORT}/${NTFY_TOPIC}")
-            [ "$code" = 200 ] || { echo "token publish returned $code"; exit 1; }
-            echo "token publish ok"
-
-            # 4. the worker is up and the plan is valid
+            # the worker is up and the plan is valid (status prints token set/NOT SET, never the token)
             for i in $(seq 1 30); do
               [ "$(docker inspect -f '{{.State.Running}}' diet-roster-1)" = true ] && break
               sleep 2
             done
-            docker exec diet-roster-1 python -m roster status
+            [ "$(docker inspect -f '{{.State.Running}}' diet-roster-1)" = true ] || { echo "worker is not running"; docker logs --tail 50 diet-roster-1; exit 1; }
+            docker exec diet-roster-1 python -m roster status | tee /tmp/roster-status.$$
+            grep -q "token set" /tmp/roster-status.$$ || { echo "Telegram token is not set in the container"; rm -f /tmp/roster-status.$$; exit 1; }
+            rm -f /tmp/roster-status.$$
+            if [ "$TELEGRAM_CHAT_ID" = 0 ]; then
+              echo "BOOTSTRAP: chat id is still 0. Send /start@<BotName> in the group, run"
+              echo "  docker exec diet-roster-1 python -m roster telegram-whoami"
+              echo "then put the group id in the diet-telegram-chat-id credential and re-run this job."
+            fi
           '''
         }
         script {
           if (params.SEND_TEST) {
-            sh 'docker exec diet-roster-1 python -m roster test-notify'
+            sh 'docker exec diet-roster-1 python -m roster telegram-test'
           }
         }
       }
@@ -136,7 +114,7 @@ pipeline {
   post {
     success {
       sh 'docker image prune -f --filter "until=72h" || true'
-      echo "Deployed. Phone: ntfy app -> server http://${SERVER_IP}:${NTFY_PORT}, user ${NTFY_USER}, subscribe to your private topic."
+      echo "Deployed. Telegram: the bot posts to the configured group on the plan schedule; reply to a sugar-check card with a number to log it."
     }
     failure {
       sh '${COMPOSE} ps || true; ${COMPOSE} logs --tail 40 || true'

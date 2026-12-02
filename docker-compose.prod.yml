@@ -1,57 +1,24 @@
-# Production stack for the 1 GB DigitalOcean droplet (~100 MB total): private ntfy server + the alert worker.
+# Production stack for the 1 GB DigitalOcean droplet (~65 MB): one worker that sends Telegram cards and reads replies.
 # Deployed by the Jenkinsfile (it exports the variables below from Jenkins credentials), project name "diet":
 #     docker compose -p diet -f docker-compose.prod.yml up -d --build
-#
-# Ports: ntfy is published on 8095 only (the droplet already uses 22, 80, 443, 8000, 8080, 8081, 8090).
+# No published ports: the worker only makes outbound HTTPS calls to api.telegram.org.
 services:
-  ntfy:
-    image: binwiederhier/ntfy:v2.38.2
-    command: serve
-    environment:
-      TZ: Asia/Kolkata
-      # URL the phone app uses; also written into attachment links
-      NTFY_BASE_URL: ${NTFY_BASE_URL:?set NTFY_BASE_URL}
-      # Nobody can read or publish anonymously. One user, limited to the diet topic, plus an access token for the worker.
-      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
-      NTFY_AUTH_DEFAULT_ACCESS: deny-all
-      NTFY_AUTH_USERS: ${NTFY_AUTH_USERS:?set NTFY_AUTH_USERS}        # "user:<bcrypt hash>:user"
-      NTFY_AUTH_ACCESS: ${NTFY_AUTH_ACCESS:?set NTFY_AUTH_ACCESS}      # "user:<topic>:rw"
-      NTFY_AUTH_TOKENS: ${NTFY_AUTH_TOKENS:?set NTFY_AUTH_TOKENS}      # "user:tk_...:roster-worker"
-      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
-      NTFY_CACHE_DURATION: 72h
-      NTFY_ATTACHMENT_CACHE_DIR: /var/lib/ntfy/attachments
-      NTFY_BEHIND_PROXY: "false"
-      # iPhone only: lets the free ntfy.sh server wake the iOS app (message text is NOT sent, only a poll request).
-      NTFY_UPSTREAM_BASE_URL: ${NTFY_UPSTREAM_BASE_URL:-}
-    volumes: [ntfy-data:/var/lib/ntfy]
-    ports: ["${NTFY_PORT:-8095}:80"]
-    restart: unless-stopped
-    mem_limit: 128m
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --tries=1 http://localhost:80/v1/health -O - | grep -Eo '\"healthy\"\\s*:\\s*true' || exit 1"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
-
   roster:
     build:
       context: .
       dockerfile: Dockerfile
     image: diet-roster:${IMAGE_TAG:-latest}
-    depends_on:
-      ntfy: {condition: service_healthy}
     environment:
       TZ: Asia/Kolkata
-      ROSTER_CHANNELS: ntfy
-      NTFY_URL: http://ntfy:80                      # container-to-container, never leaves the host
-      NTFY_TOPIC: ${NTFY_TOPIC:?set NTFY_TOPIC}
-      NTFY_TOKEN: ${NTFY_TOKEN:?set NTFY_TOKEN}
+      ROSTER_CHANNELS: telegram
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?set TELEGRAM_CHAT_ID}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      TELEGRAM_SILENT_MEALS: ${TELEGRAM_SILENT_MEALS:-false}
       ROSTER_START_DATE: ${ROSTER_START_DATE:-}
-    volumes: [roster-data:/data]                    # sent-alert state + status page survive redeploys
+    volumes: [roster-data:/data]                    # sent-alert state, sugar log and status page survive redeploys
     restart: unless-stopped
     mem_limit: 128m
 
 volumes:
-  ntfy-data:
   roster-data:

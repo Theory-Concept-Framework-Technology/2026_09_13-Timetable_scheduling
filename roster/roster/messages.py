@@ -1,6 +1,7 @@
 """Compose alert text for a given date and alert slot."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -16,7 +17,13 @@ class Message:
     title: str
     body: str
     tags: list[str] = field(default_factory=list)
-    priority: int = 3              # ntfy: 1 min .. 5 max
+    priority: int = 3              # ntfy: 1 min .. 5 max (>= 4 = sugar checks: always notify on Telegram)
+    alert: str = ""                # alert name from targets.yaml, e.g. "lunch"
+    check: str | None = None       # fasting | post_lunch | post_dinner when the alert asks for a sugar reading
+    card: str | None = None        # which Telegram card to draw: day | meal | sugar | workout | night
+    card_fn: Callable[[], bytes] | None = field(default=None, repr=False, compare=False)  # draws the PNG on demand
+    album_fn: Callable[[], list[bytes]] | None = field(default=None, repr=False, compare=False)  # several cards at once
+    sent: dict = field(default_factory=dict, repr=False, compare=False)  # filled by channels, e.g. {"telegram": 123}
 
 
 def _backups(day, slot: str) -> list[str]:
@@ -74,5 +81,12 @@ def compose(r: Roster, on: date, alert: str) -> Message:
         notes = [f.note for f in t.meals.values() if f.note and ("Soak" in f.note or "Sprout" in f.note or "soak" in f.note)]
         if notes:
             lines.append("  Prep tonight: " + "; ".join(dict.fromkeys(notes)))
+    card = ("day" if alert == "wake" else "night" if cfg.get("preview_tomorrow") else "workout" if cfg.get("workout")
+            else "sugar" if cfg.get("sugar_check") and not meal else "meal")
+
+    def draw() -> bytes:  # imported lazily: Pillow is only needed when a Telegram card is actually sent
+        from . import cards
+        return cards.render(card, r, on, alert)
+
     return Message(title=f"{head} · {alert.replace('_', ' ').title()}", body="\n".join(lines).strip(),
-                   tags=tags, priority=priority)
+                   tags=tags, priority=priority, alert=alert, check=cfg.get("sugar_check"), card=card, card_fn=draw)

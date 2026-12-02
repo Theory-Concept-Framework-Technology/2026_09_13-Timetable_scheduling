@@ -10,7 +10,8 @@ requires-python = ">=3.10"
 dependencies = ["pyyaml>=6", "openpyxl>=3.1", "httpx>=0.27", "pydantic>=2", "tzdata"]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "pillow>=10.1"]
+cards = ["pillow>=10.1"]
 
 [project.scripts]
 roster = "roster.__main__:main"
@@ -19,4 +20,4 @@ roster = "roster.__main__:main"
 packages = ["roster"]
 
 [tool.setuptools.package-data]
-roster = ["data/*.yaml"]
+roster = ["data/*.yaml", "assets/fonts/*"]

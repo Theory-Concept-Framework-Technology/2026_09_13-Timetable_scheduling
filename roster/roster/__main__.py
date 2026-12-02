@@ -7,6 +7,10 @@
   python -m roster tick [--grace-min 45] [--dry-run]   # run every 5 min: sends what is due and not yet sent
   python -m roster status                            # today's alerts: sent / upcoming / MISSED + channel config
   python -m roster test-notify                       # one 'connected' message to the configured channels
+  python -m roster cards --out DIR [--date 2026-12-02]       # draw every Telegram card (samples / preview)
+  python -m roster telegram-whoami                    # list the chat/user ids the bot can see (setup help)
+  python -m roster telegram-test                      # one test message + sample card to the configured chat
+  python -m roster sugar-log [--days 14]              # readings logged from Telegram
   python -m roster schedule                          # print alert times (for cron / Task Scheduler)
 """
 from __future__ import annotations
@@ -15,7 +19,7 @@ import argparse
 import logging
 import os
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -66,6 +70,13 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--dry-run", action="store_true")
     t.add_argument("--now", type=datetime.fromisoformat, help="pretend it is this time (ISO, with offset), for testing")
     sub.add_parser("status")
+    cd = sub.add_parser("cards")
+    cd.add_argument("--out", type=Path, required=True)
+    cd.add_argument("--date", type=date.fromisoformat)
+    sub.add_parser("telegram-whoami")
+    sub.add_parser("telegram-test")
+    sl = sub.add_parser("sugar-log")
+    sl.add_argument("--days", type=int, default=14)
     sub.add_parser("test-notify")
     sub.add_parser("schedule")
     p.add_argument("--env-file", type=Path, default=Path(".env"), help="KEY=VALUE settings file (default .env)")
@@ -107,9 +118,61 @@ def main(argv: list[str] | None = None) -> int:
         s = notify.settings_from_env()
         print(f"channels: {s['ROSTER_CHANNELS']}   ntfy: {s['NTFY_URL']}/{s['NTFY_TOPIC'] or '(NOT SET)'}   "
               f"start date: {r.start_date()}   today = plan day {r.day_index(_today(r))}/{r.cycle}")
+        if "telegram" in notify.enabled_channels(s) or s["TELEGRAM_BOT_TOKEN"]:
+            print(f"telegram: token {'set' if s['TELEGRAM_BOT_TOKEN'] else 'NOT SET'}, chat {s['TELEGRAM_CHAT_ID'] or 'NOT SET'}, "
+                  f"who may log: {s['TELEGRAM_ALLOWED_USER_IDS'] or 'any member of the chat'}")
         for when, name, st in scheduler.status(r):
             print(f"  {when}  {name:<18} {st}")
         return 0
+    if a.cmd == "cards":
+        from . import cards
+        for p in cards.render_all(r, a.date or r.start_date() + timedelta(days=1), a.out):
+            print("wrote", p)
+        return 0
+    if a.cmd == "sugar-log":
+        from . import sugarlog
+        rows = sugarlog.daily_table(sugarlog.read(), _today(r), a.days)
+        print(f"{'date':<12}{'fasting':>10}{'after lunch':>13}{'after dinner':>14}")
+        for d, per in rows:
+            cell = lambda k: (f"{per[k].mg_dl} ({per[k].status.replace('_', ' ')})" if k in per else "-")  # noqa: E731
+            print(f"{d:%a %d %b}   {cell('fasting'):>16}{cell('post_lunch'):>20}{cell('post_dinner'):>20}")
+        return 0
+    if a.cmd in ("telegram-whoami", "telegram-test"):
+        import httpx
+
+        from . import telegram
+        s = notify.settings_from_env()
+        if not s["TELEGRAM_BOT_TOKEN"]:
+            print("Set TELEGRAM_BOT_TOKEN in roster/.env first (see telegram/01_SETUP.md)", file=sys.stderr)
+            return 2
+        with httpx.Client(timeout=20) as client:
+            bot = telegram.bot_from(s, client)
+            try:
+                if a.cmd == "telegram-whoami":
+                    seen = {}
+                    for u in bot.get_updates():
+                        m = u.get("message") or {}
+                        chat, frm = m.get("chat") or {}, m.get("from") or {}
+                        if chat:
+                            seen[(chat["id"], frm.get("id"))] = (chat.get("type"), chat.get("title") or chat.get("first_name", ""),
+                                                                 frm.get("first_name", ""))
+                    if not seen:
+                        print("No recent messages. Send any message in the group (e.g. /start) and run this again.")
+                    for (cid, uid), (kind, title, who) in seen.items():
+                        print(f"chat id {cid}  ({kind}: {title})   user id {uid}  ({who})")
+                    print("Put the group's chat id in TELEGRAM_CHAT_ID and the people allowed to log in TELEGRAM_ALLOWED_USER_IDS.")
+                    return 0
+                if not s["TELEGRAM_CHAT_ID"]:
+                    print("Set TELEGRAM_CHAT_ID first (run telegram-whoami)", file=sys.stderr)
+                    return 2
+                msg = messages.compose(r, _today(r), "post_lunch_check")
+                msg.title = "Telegram connected ✔ (test card)"
+                telegram.send_telegram(msg, s, client)
+                print("sent a test card to chat", s["TELEGRAM_CHAT_ID"])
+                return 0
+            except telegram.TelegramError as exc:
+                print(f"Telegram error: {exc}", file=sys.stderr)
+                return 1
     if a.cmd == "test-notify":
         msg = messages.Message("Diet roster connected ✔",
                                "If you can read this, alerts will arrive here every day: sugar checks, meals, "

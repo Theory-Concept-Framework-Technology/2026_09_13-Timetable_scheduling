@@ -155,7 +155,8 @@ def _today_panel(r: Roster, now: datetime, state_path: Path | None) -> str:
     rows = []
     for name, cfg in r.targets["alerts"].items():
         st = stat.get(name, "")
-        cls = "sent" if st.startswith("sent") else "missed" if st == "MISSED" else "due" if st.startswith("due") else "upcoming"
+        cls = ("sent" if st.startswith("sent") else "missed" if st == "MISSED"
+               else "due" if st.startswith(("due", "partial")) else "upcoming")
         what = []
         if cfg.get("sugar_check"):
             what.append("🩸 sugar check: " + {"fasting": "fasting", "post_lunch": "2 h after lunch", "post_dinner": "2 h after dinner"}[cfg["sugar_check"]])
@@ -171,6 +172,29 @@ def _today_panel(r: Roster, now: datetime, state_path: Path | None) -> str:
             f"<p class='sub' style='margin:6px 0 8px'>“{esc(day.motivation)}”</p>"
             f"<div class='scroll'><table class='stack today'><tr class='hd'><th class='n'>Time</th><th>Alert</th><th>Content</th><th>Status</th></tr>{''.join(rows)}</table></div>"
             f"<p class='sub'>Auto-refreshes every 15 minutes. Status comes from what the server has actually sent.</p></section>")
+
+def _sugar_panel(r: Roster, now: datetime) -> str:
+    """Last 14 days of readings logged from Telegram. Empty string (section hidden) when nothing was logged."""
+    from . import sugarlog
+    readings = sugarlog.read()
+    if not readings:
+        return ""
+    chip = {"in_range": "Low", "below_target": "Medium", "high": "Medium", "low": "High", "very_high": "High"}
+    rows = []
+    for d, per in sugarlog.daily_table(readings, now.date(), 14)[::-1]:
+        if not per:
+            continue
+        cells = "".join(
+            f"<td>{'<span class=\"chip ' + chip[per[k].status] + '\">' + str(per[k].mg_dl) + '</span>' if k in per else '-'}</td>"
+            for k in sugarlog.CHECKS)
+        rows.append(f"<tr><td>{d:%a %d %b}</td>{cells}</tr>")
+    recent = sugarlog.last_days(readings, now.date(), 14)
+    ok = sum(1 for x in recent if x.status == "in_range")
+    head = "".join(f"<th>{esc(sugarlog.CHECK_LABEL[k])}</th>" for k in sugarlog.CHECKS)
+    return (f"<section class='card' id='sugar'><h2>Sugar log</h2><div class='sub'>Readings sent to the Telegram bot, last 14 days: "
+            f"{ok} of {len(recent)} in range. Green in range, amber high or below target, red low or very high.</div>"
+            f"<div class='scroll'><table><tr><th>Day</th>{head}</tr>{''.join(rows)}</table></div></section>")
+
 
 def build_report(r: Roster, out: Path, now: datetime | None = None, state_path: Path | None = None) -> Path:
     tz = ZoneInfo(r.targets.get("timezone", "Asia/Kolkata"))
@@ -260,6 +284,7 @@ def build_report(r: Roster, out: Path, now: datetime | None = None, state_path: 
 Day 1 = {day1:%d %b %Y} · approximate values, not medical advice</div></div><div>{badge} <button id="theme" type="button">Light / dark</button></div></header>
 <main>
 {_today_panel(r, now, state_path)}
+{_sugar_panel(r, now)}
 <section class="tiles">{tiles}</section>
 <section id="targets"><h2>Daily targets vs plan</h2><div class="sub">One bar per plan day (1-15). Hover a bar for the value.</div>
 <div class="grid" style="margin-top:8px">{charts}</div></section>

@@ -1,94 +1,73 @@
-# Deploy with Jenkins + Docker (DigitalOcean droplet 143.244.128.22)
+# Deploy with Jenkins + Docker (DigitalOcean droplet 143.244.128.22, 1 GB) - Telegram reminders
 
 ```
 git push ──> Jenkins (on the droplet) ──> Test ─> Build image ─> docker compose up ─> Verify
                                                                       │
-                          ┌───────────────────────────────────────────┴──────────────┐
-                          │ container "ntfy"   private push server, port 8095, auth  │
-                          │ container "roster" every 5 min: send due alerts to ntfy  │
-                          └───────────────────────────────────────────────────────────┘
-phone (ntfy app) <── http://143.244.128.22:8095 (login "diet" + private topic)
+                          container "roster": every 5 min sends due alerts as Telegram cards
+                          and reads replies (getUpdates) so sugar readings can be logged
+Telegram family group  <── outbound HTTPS to api.telegram.org (no inbound port, no domain needed)
 ```
 
 Files: `Jenkinsfile`, `Dockerfile`, `docker/entrypoint.sh`, `docker-compose.prod.yml`, `deploy/server-setup.sh`.
-Footprint: ~25 MB (ntfy) + ~50 MB (worker). Nothing else on the droplet is touched; the stack uses compose project `diet`
-and port **8095** (22, 80, 443, 8000, 8080, 8081, 8090 are already taken).
-
-> The compose file, the worker and the auth rules were tested locally in Docker (anonymous read/publish refused, token
-> publish OK, wrong-topic refused, phone login OK, daily message and grocery attachment delivered). Not yet run on the droplet.
+Footprint: ~50 MB worker, +~15 MB while Pillow draws a card (memory cap 128 MB). Compose project `diet`; nothing else on the droplet is touched.
+Bot/group background: [`telegram/`](../telegram/README.md) (setup, architecture, runbook, security).
 
 ## 1. One-time server prep
 ```bash
 ssh root@143.244.128.22
-# get the repo there (or paste the single file) and run:
-sudo bash deploy/server-setup.sh
+sudo bash deploy/server-setup.sh     # swap file if none, jenkins -> docker group (+ Jenkins restart)
 ```
-It checks port 8095 is free, adds a 2 GB swap file if none exists (1 GB RAM + Jenkins + an image build is tight), adds `jenkins`
-to the `docker` group and restarts Jenkins, and opens 8095 in `ufw`. If you use a **DigitalOcean Cloud Firewall**, add an inbound
-rule for TCP 8095 in the DO panel (the droplet's ufw is not enough on its own).
+Two `java` processes listen on 8080 and 8081; check which is Jenkins with `systemctl status jenkins`.
 
-Two `java` processes listen on 8080 and 8081; check which is Jenkins with `systemctl status jenkins`. If Jenkins runs in a
-container instead, give it the docker socket and the docker CLI + compose plugin.
-
-## 2. Put the code in git
-Jenkins needs a repository to pull from (this folder is not one yet). Use a **private** repo: `.claude/` holds chat exports.
-```powershell
-git init -b main; git add -A; git commit -m "diet roster + docker + jenkins"
-git remote add origin <your private repo url>; git push -u origin main
-```
+## 2. Create the bot and group (you, in Telegram; see telegram/01_SETUP.md)
+1. @BotFather > `/newbot` > copy the token. Keep privacy mode **on**.
+2. Create an invite-only family group, add the bot as a normal member (not admin), send `/start@YourBotName` in it.
 
 ## 3. Jenkins credentials (Manage Jenkins > Credentials > Global > Add > *Secret text*)
 | ID | Value |
 |---|---|
-| `diet-ntfy-topic` | a long random topic, e.g. `diet-` + 20 random letters/digits. Treat it like a password |
-| `diet-ntfy-password` | password for the ntfy login `diet` (you type it into the phone app) |
-| `diet-ntfy-token` | `tk_` + exactly 29 lowercase letters/digits (the worker's API token) |
+| `diet-telegram-token` | the BotFather token (treat as a password) |
+| `diet-telegram-chat-id` | `0` on the first build, then the group id (negative number) |
 
-Generate them, for example in PowerShell:
-```powershell
-"diet-" + (-join ((48..57)+(97..122) | Get-Random -Count 24 | % {[char]$_}))
-"tk_"   + (-join ((48..57)+(97..122) | Get-Random -Count 29 | % {[char]$_}))
-```
-If the repo is private also add a Git credential (username + token) for it.
+If the repo is private also add a Git credential. Nothing secret is stored in the repo.
 
 ## 4. Jenkins job
-New Item > **Pipeline** > Pipeline script from SCM > Git > your repo URL, branch `*/main`, script path `Jenkinsfile`.
-Optional: Build Triggers > *Poll SCM* `H/5 * * * *`, or a GitHub webhook to `http://143.244.128.22:8080/github-webhook/`.
-Build once with **SEND_TEST** ticked. iPhone users also set **UPSTREAM** to `https://ntfy.sh` (instant delivery; only a poll hint
-goes through ntfy.sh, never the message).
+New Item > **Pipeline** > Pipeline script from SCM > Git > your repo URL, branch `*/main` (or `DietPlanner_v2`), script path `Jenkinsfile`.
+Optional: Poll SCM `H/5 * * * *`. Build parameters: `ALLOWED_USER_IDS` (who may log readings; empty = any group member),
+`SILENT_MEALS`, `SEND_TEST`, `START_DATE`.
 
-The Verify stage fails the build unless: ntfy is healthy, anonymous publish is refused (401/403), the token can publish, and the
-worker container is running with a valid plan.
-
-## 5. Phone
-Install **ntfy** (Android / iPhone) > menu > *Settings > Users > Add*: service URL `http://143.244.128.22:8095`, user `diet`,
-your password. Then **+** > topic = the value of `diet-ntfy-topic`, server = `http://143.244.128.22:8095`. The Jenkins test (or the
-"Jenkins build N: deploy ok" message from the Verify stage) arrives within seconds; the real alerts follow the schedule (06:30
-wake, meals, 15:00 / 22:00 sugar checks, grocery list on the 1st).
+## 5. First build and finding the group id
+1. Build with chat id `0`. The Verify stage prints a BOOTSTRAP hint; the worker does not poll Telegram while the id is `0`.
+2. In the group send `/start@YourBotName`, then on the droplet:
+   ```bash
+   docker exec diet-roster-1 python -m roster telegram-whoami
+   ```
+   It prints the group id and the user ids of people who wrote.
+3. Edit `diet-telegram-chat-id` to the group id, set `ALLOWED_USER_IDS` if wanted, rebuild with **SEND_TEST** ticked.
+   A "Telegram connected" card arrives in the group. The real alerts follow the plan (06:30 wake, meals, 15:00 / 22:00 sugar
+   checks, workout 17:30, Sunday trend, grocery on the 1st). Reply to a sugar-check card with a number (e.g. `112`) to log it
+   (answered within 5 min).
 
 ## Operations
 ```bash
-docker ps --filter name=diet-                              # both containers should be "healthy"
-docker logs -f diet-roster-1                               # worker activity (silent unless something is due)
+docker ps --filter name=diet-                              # roster should be "healthy"
+docker logs -f diet-roster-1                               # silent unless something is due
 docker exec diet-roster-1 python -m roster status          # today's alerts sent / upcoming / MISSED
-docker exec diet-roster-1 python -m roster test-notify
+docker exec diet-roster-1 python -m roster telegram-test
+docker exec diet-roster-1 python -m roster sugar-log
 ```
-- **Change the plan:** edit `roster/roster/data/*.yaml`, push; Jenkins tests, rebuilds and redeploys. Sent-alert state lives in the
-  `diet_roster-data` volume, so a redeploy never double-sends.
-- **Rotate the password / topic / token:** edit the Jenkins credential and re-run the job. After a topic change, resubscribe on the phone.
-- **Roll back:** images are tagged by build number: `docker tag diet-roster:<old> diet-roster:latest`, or re-run an older build.
-- **Stop everything:** `docker compose -p diet -f docker-compose.prod.yml down` (add `-v` to delete state and message cache).
-- Use **one** scheduler: if the old cron install (`deploy/install.sh`) or the Windows task is active, remove it (`bash deploy/uninstall.sh`) or every alert arrives twice.
+- **Change the plan:** edit `roster/roster/data/*.yaml`, push; Jenkins tests, rebuilds and redeploys. State lives in the `diet_roster-data` volume, so redeploys never double-send.
+- **Rotate the token:** `/revoke` in BotFather, update `diet-telegram-token`, re-run the job.
+- **Roll back:** `docker tag diet-roster:<old> diet-roster:latest`, or re-run an older build.
+- **Stop:** `docker compose -p diet -f docker-compose.prod.yml down` (`-v` deletes state and the sugar log).
+- Use **one** poller per bot: remove the old cron install (`bash deploy/uninstall.sh`) or Windows task, and stop any other copy using the same token.
+- Migrating from the old ntfy stack: the first deploy uses `--remove-orphans`, which removes the `ntfy` container; delete the unused volume with `docker volume rm diet_ntfy-data` and close port 8095 in ufw / the DO firewall if you opened it.
 
 ## Security notes
-- **HTTP, not HTTPS.** The phone's password and messages cross the internet unencrypted on port 8095. The topic and login stop strangers
-  from *reading or publishing*, but not from sniffing the network. The droplet already runs something on 80/443 (probably a reverse
-  proxy): with a domain name pointed at the droplet, add a host rule there that forwards to `127.0.0.1:8095` (websocket upgrade on), set
-  `NTFY_BASE_URL` to the https URL in the Jenkinsfile, and drop the `ports:` mapping to `127.0.0.1:8095:80`. Without a domain, treat
-  the content (meal plan, sugar-check reminders) as low sensitivity or tunnel over SSH.
-- The messages contain a diet plan and sugar-check reminders, not readings. No secret is stored in the repo: all three secrets live in Jenkins.
-- Containers: worker runs as a non-root user and each has a 128 MB memory cap.
+- Telegram cloud chats are not end-to-end encrypted and every group member sees readings (details: `telegram/05_SECURITY_PRIVACY.md`).
+- Only the configured group (and `ALLOWED_USER_IDS`) can log readings; everyone else is ignored silently.
+- The token appears only in Jenkins and the container environment; the client redacts it from errors and logs.
+- Worker runs as a non-root user with a 128 MB cap and publishes no port.
 
 ## Not verified
-Jenkins stage execution itself (the shell steps were run by hand in Docker locally with the same commands), the droplet's Docker/Jenkins
-versions, free memory during a build, and iPhone delivery through `UPSTREAM`.
+Jenkins stage execution on the droplet, real Telegram delivery (needs your bot token), and free memory during a build on the 1 GB host.
