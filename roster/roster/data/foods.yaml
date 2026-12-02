@@ -1,0 +1,164 @@
+# Dish catalogue. Values are per serving and approximate (IFCT 2017 / published GI tables);
+# real values vary with portion, recipe and oil. carbs_g includes fibre_g.
+# kind: primary | outside (B1) | milk (B2) | nut_salad (B3) | fresh_veg (B4)
+# ingredients: grocery ingredient id -> quantity per serving (unit from ingredients.yaml)
+
+# ---------------------------------------------------------------- early morning
+methi_almond:      {name: "Methi-seed water (soaked overnight) + 5 soaked almonds", slots: [early], kind: primary, cuisine: pan, kcal: 45, protein_g: 1.6, carbs_g: 2, fat_g: 3.4, fibre_g: 1.5, gi: 10, prep_min: 2,
+                    ingredients: {methi_seeds: 5, almonds: 7}}
+cinnamon_walnut:   {name: "Warm cinnamon water + 2 walnut halves", slots: [early], kind: primary, cuisine: pan, kcal: 42, protein_g: 1, carbs_g: 1, fat_g: 4, fibre_g: 0.5, gi: 10, prep_min: 2,
+                    ingredients: {cinnamon: 1, walnuts: 6}}
+
+# ---------------------------------------------------------------- breakfast
+besan_chilla:      {name: "Besan chilla (2) with onion-tomato + mint chutney", slots: [breakfast], kind: primary, cuisine: north, kcal: 290, protein_g: 14, carbs_g: 36, fat_g: 9, fibre_g: 7, gi: 35, prep_min: 15,
+                    ingredients: {besan: 60, onion: 30, tomato: 30, coriander_mint: 5, ginger_chilli: 3, oil: 5}}
+moong_chilla:      {name: "Moong dal chilla (2) + 100 g curd", slots: [breakfast], kind: primary, cuisine: north, kcal: 320, protein_g: 18, carbs_g: 38, fat_g: 9, fibre_g: 5, gi: 38, prep_min: 20,
+                    ingredients: {moong_dal: 55, curd: 100, onion: 20, ginger_chilli: 3, oil: 5}, note: "Soak dal overnight, grind in the morning"}
+ragi_dosa:         {name: "Ragi dosa (2) + sambar (1 bowl)", slots: [breakfast], kind: primary, cuisine: south, kcal: 310, protein_g: 10, carbs_g: 49, fat_g: 6, fibre_g: 9, gi: 52, prep_min: 20,
+                    ingredients: {ragi_flour: 45, toor_dal: 20, mixed_veg: 60, tamarind: 5, sambar_powder: 3, oil: 4}}
+oats_idli:         {name: "Oats-rava idli (3) + sambar", slots: [breakfast], kind: primary, cuisine: south, kcal: 320, protein_g: 13, carbs_g: 47, fat_g: 7, fibre_g: 8, gi: 50, prep_min: 25,
+                    ingredients: {oats: 40, rava: 15, curd: 50, carrot: 20, toor_dal: 15, mixed_veg: 40, sambar_powder: 3, oil: 3}}
+pesarattu:         {name: "Pesarattu (2, whole green moong) + tomato-ginger chutney", slots: [breakfast], kind: primary, cuisine: south, kcal: 300, protein_g: 16, carbs_g: 38, fat_g: 7, fibre_g: 9, gi: 40, prep_min: 20,
+                    ingredients: {whole_moong: 60, onion: 20, tomato: 30, ginger_chilli: 3, oil: 5}, note: "Soak moong overnight"}
+dalia_upma:        {name: "Vegetable dalia upma (1 bowl) + 100 g curd", slots: [breakfast], kind: primary, cuisine: north, kcal: 320, protein_g: 12, carbs_g: 50, fat_g: 8, fibre_g: 8, gi: 41, prep_min: 20,
+                    ingredients: {dalia: 45, mixed_veg: 80, curd: 100, oil: 5}}
+paneer_bhurji_roti: {name: "Paneer bhurji (70 g) + 1 multigrain roti", slots: [breakfast], kind: primary, cuisine: north, kcal: 350, protein_g: 18, carbs_g: 29, fat_g: 18, fibre_g: 5, gi: 35, prep_min: 15,
+                    ingredients: {paneer: 70, onion: 30, tomato: 40, capsicum: 30, multigrain_atta: 35, oil: 4}}
+millet_pongal:     {name: "Foxtail-millet pongal (1 bowl) + sambar", slots: [breakfast], kind: primary, cuisine: south, kcal: 340, protein_g: 12, carbs_g: 52, fat_g: 8, fibre_g: 8, gi: 50, prep_min: 25,
+                    ingredients: {foxtail_millet: 45, moong_dal: 15, toor_dal: 15, mixed_veg: 50, sambar_powder: 3, oil: 5}}
+
+# ---------------------------------------------------------------- mid-morning / evening snack
+guava_buttermilk:  {name: "1 guava + 1 glass buttermilk (no sugar)", slots: [mid_morning, snack], kind: primary, cuisine: pan, kcal: 115, protein_g: 4.5, carbs_g: 17, fat_g: 3, fibre_g: 5.5, gi: 30, prep_min: 2,
+                    ingredients: {guava: 1, curd: 100}}
+roasted_chana:     {name: "Roasted chana (30 g) + 1 cucumber", slots: [mid_morning, snack], kind: primary, cuisine: north, kcal: 130, protein_g: 7, carbs_g: 19, fat_g: 2, fibre_g: 6, gi: 28, prep_min: 1,
+                    ingredients: {roasted_chana: 30, cucumber: 100}}
+apple_peanuts:     {name: "1 small apple + 12 peanuts", slots: [mid_morning, snack], kind: primary, cuisine: pan, kcal: 150, protein_g: 4, carbs_g: 22, fat_g: 6, fibre_g: 4.5, gi: 38, prep_min: 1,
+                    ingredients: {apple: 1, peanuts: 12}}
+sprouts_chaat:     {name: "Moong sprouts chaat (1 cup, onion, tomato, lemon)", slots: [mid_morning, snack], kind: primary, cuisine: north, kcal: 125, protein_g: 8, carbs_g: 20, fat_g: 0.8, fibre_g: 6, gi: 25, prep_min: 5,
+                    ingredients: {whole_moong: 35, onion: 20, tomato: 20, lemon: 0.25}, note: "Sprout moong 2 days ahead"}
+orange_almonds:    {name: "1 orange + 5 almonds", slots: [mid_morning, snack], kind: primary, cuisine: pan, kcal: 110, protein_g: 3, carbs_g: 16, fat_g: 4, fibre_g: 3.5, gi: 40, prep_min: 1,
+                    ingredients: {orange: 1, almonds: 7}}
+chana_sundal:      {name: "Kala chana sundal (½ cup)", slots: [snack], kind: primary, cuisine: south, kcal: 160, protein_g: 8, carbs_g: 22, fat_g: 5, fibre_g: 7, gi: 30, prep_min: 10,
+                    ingredients: {kala_chana: 35, coconut: 5, onion: 10, oil: 3}, note: "Pressure-cook soaked chana in bulk; keeps 3 days in fridge"}
+makhana_peanuts:   {name: "Roasted makhana (20 g) + 12 peanuts + green tea", slots: [snack], kind: primary, cuisine: north, kcal: 155, protein_g: 5.5, carbs_g: 16, fat_g: 8, fibre_g: 2, gi: 40, prep_min: 5,
+                    ingredients: {makhana: 20, peanuts: 12, oil: 2, green_tea: 1}}
+paneer_tikka_snack: {name: "Tawa paneer tikka (60 g) with capsicum + mint chutney", slots: [snack], kind: primary, cuisine: north, kcal: 210, protein_g: 12, carbs_g: 6, fat_g: 15, fibre_g: 1.5, gi: 15, prep_min: 15,
+                    ingredients: {paneer: 60, curd: 20, capsicum: 40, onion: 20, oil: 3}}
+tomato_dal_soup:   {name: "Tomato-moong dal soup (1 bowl)", slots: [snack], kind: primary, cuisine: pan, kcal: 110, protein_g: 6, carbs_g: 17, fat_g: 2.5, fibre_g: 3, gi: 35, prep_min: 15,
+                    ingredients: {moong_dal: 20, tomato: 100, oil: 2}}
+peanut_chaat:      {name: "Boiled peanut chaat (30 g peanuts, onion, tomato, lemon)", slots: [snack], kind: primary, cuisine: pan, kcal: 190, protein_g: 8.5, carbs_g: 9, fat_g: 14, fibre_g: 4, gi: 14, prep_min: 10,
+                    ingredients: {peanuts: 30, onion: 20, tomato: 30, lemon: 0.25}}
+
+# ---------------------------------------------------------------- lunch
+phulka_dal_lauki:  {name: "2 multigrain phulka + moong dal + lauki sabzi + salad + curd", slots: [lunch], kind: primary, cuisine: north, carb_base: roti, kcal: 450, protein_g: 18, carbs_g: 65, fat_g: 12, fibre_g: 11, gi: 45, prep_min: 30,
+                    ingredients: {multigrain_atta: 50, moong_dal: 30, lauki: 150, curd: 60, cucumber: 80, onion: 20, oil: 7}}
+jowar_rajma:       {name: "2 jowar roti + rajma (¾ bowl) + cucumber raita + salad", slots: [lunch], kind: primary, cuisine: north, carb_base: millet, kcal: 480, protein_g: 19, carbs_g: 68, fat_g: 11, fibre_g: 15, gi: 42, prep_min: 30,
+                    ingredients: {jowar_flour: 50, rajma: 40, onion: 30, tomato: 50, curd: 100, cucumber: 80, oil: 7}, note: "Soak rajma overnight; cook a double batch"}
+bajra_palak_paneer: {name: "2 bajra roti + palak paneer (70 g paneer) + salad", slots: [lunch], kind: primary, cuisine: north, carb_base: millet, kcal: 470, protein_g: 23, carbs_g: 44, fat_g: 23, fibre_g: 11, gi: 45, prep_min: 30,
+                    ingredients: {bajra_flour: 50, spinach: 150, paneer: 70, onion: 30, tomato: 40, cucumber: 80, oil: 6}}
+millet_lemon_kootu: {name: "Foxtail-millet lemon rice (¾ cup) + vegetable kootu + curd", slots: [lunch], kind: primary, cuisine: south, carb_base: millet, kcal: 466, protein_g: 19, carbs_g: 62, fat_g: 15, fibre_g: 10, gi: 50, prep_min: 30,
+                    ingredients: {foxtail_millet: 50, lemon: 0.5, peanuts: 10, moong_dal: 25, mixed_veg: 100, coconut: 5, curd: 100, oil: 6}}
+phulka_chole:      {name: "2 multigrain phulka + chole (¾ bowl) + onion-cucumber salad + buttermilk", slots: [lunch], kind: primary, cuisine: north, carb_base: roti, kcal: 470, protein_g: 18, carbs_g: 66, fat_g: 11, fibre_g: 14, gi: 42, prep_min: 30,
+                    ingredients: {multigrain_atta: 50, kabuli_chana: 40, onion: 30, tomato: 50, cucumber: 80, curd: 100, oil: 7}, note: "Soak chana overnight"}
+brownrice_sambar:  {name: "Brown rice (¾ cup) + sambar + beans poriyal + curd", slots: [lunch], kind: primary, cuisine: south, carb_base: rice, kcal: 460, protein_g: 18, carbs_g: 62, fat_g: 11, fibre_g: 11, gi: 52, prep_min: 35,
+                    ingredients: {brown_rice: 40, toor_dal: 30, mixed_veg: 80, tamarind: 5, sambar_powder: 3, beans: 120, coconut: 10, curd: 100, oil: 7}}
+rasam_kootu:       {name: "Parboiled rice (¾ cup) + rasam + spinach-moong kootu + buttermilk", slots: [lunch], kind: primary, cuisine: south, carb_base: rice, kcal: 470, protein_g: 18, carbs_g: 62, fat_g: 13, fibre_g: 9, gi: 50, prep_min: 30,
+                    ingredients: {parboiled_rice: 40, toor_dal: 15, tamarind: 5, tomato: 50, rasam_powder: 3, moong_dal: 25, spinach: 100, coconut: 10, curd: 100, oil: 7}}
+curdrice_sundal:   {name: "Curd rice (brown rice, ⅔ cup) + kala chana sundal + beans poriyal", slots: [lunch], kind: primary, cuisine: south, carb_base: rice, kcal: 447, protein_g: 16, carbs_g: 58, fat_g: 13, fibre_g: 11, gi: 48, prep_min: 25,
+                    ingredients: {brown_rice: 35, curd: 150, kala_chana: 30, beans: 100, coconut: 10, oil: 6}}
+
+# ---------------------------------------------------------------- dinner
+roti_veg_dal:      {name: "2 multigrain roti + mixed-veg sabzi + toor dal (¾ bowl)", slots: [dinner], kind: primary, cuisine: north, kcal: 390, protein_g: 15, carbs_g: 52, fat_g: 10, fibre_g: 11, gi: 45, prep_min: 30,
+                    ingredients: {multigrain_atta: 50, toor_dal: 25, mixed_veg: 150, onion: 20, oil: 7}}
+oats_moong_khichdi: {name: "Oats-moong vegetable khichdi (1 bowl) + cucumber raita", slots: [dinner], kind: primary, cuisine: north, kcal: 385, protein_g: 18, carbs_g: 50, fat_g: 11, fibre_g: 9, gi: 50, prep_min: 20,
+                    ingredients: {oats: 40, moong_dal: 25, mixed_veg: 100, curd: 100, cucumber: 50, oil: 5}}
+paneer_capsicum_jowar: {name: "Paneer-capsicum sabzi (80 g paneer) + 1 jowar roti + salad", slots: [dinner], kind: primary, cuisine: north, kcal: 410, protein_g: 20, carbs_g: 33, fat_g: 22, fibre_g: 7, gi: 38, prep_min: 20,
+                    ingredients: {paneer: 80, capsicum: 80, onion: 30, tomato: 40, jowar_flour: 30, cucumber: 80, oil: 5}}
+millet_khichdi:    {name: "Foxtail-millet moong khichdi (1 bowl) + cucumber raita", slots: [dinner], kind: primary, cuisine: south, kcal: 370, protein_g: 16, carbs_g: 52, fat_g: 9, fibre_g: 9, gi: 48, prep_min: 25,
+                    ingredients: {foxtail_millet: 40, moong_dal: 25, mixed_veg: 80, curd: 100, cucumber: 50, oil: 5}}
+methi_thepla:      {name: "Methi thepla (2, atta + besan) + 100 g curd", slots: [dinner], kind: primary, cuisine: north, kcal: 360, protein_g: 15, carbs_g: 45, fat_g: 12, fibre_g: 9, gi: 40, prep_min: 25,
+                    ingredients: {multigrain_atta: 45, besan: 15, methi_leaves: 50, curd: 100, oil: 7}}
+soya_curry:        {name: "Soya-chunk curry (30 g) + 2 multigrain phulka + salad", slots: [dinner], kind: primary, cuisine: north, kcal: 370, protein_g: 23, carbs_g: 48, fat_g: 9, fibre_g: 11, gi: 40, prep_min: 25,
+                    ingredients: {soya_chunks: 30, onion: 30, tomato: 50, multigrain_atta: 50, cucumber: 80, oil: 6}}
+adai_avial:        {name: "Adai (2, mixed-dal dosa) + avial", slots: [dinner], kind: primary, cuisine: south, kcal: 360, protein_g: 16, carbs_g: 48, fat_g: 10, fibre_g: 9, gi: 42, prep_min: 30,
+                    ingredients: {parboiled_rice: 15, toor_dal: 20, moong_dal: 20, mixed_veg: 120, coconut: 10, curd: 30, oil: 6}, note: "Soak rice + dals 4 h; batter keeps 2 days"}
+
+# ---------------------------------------------------------------- bedtime
+turmeric_milk:     {name: "Toned milk (150 ml) with turmeric, no sugar", slots: [bedtime], kind: primary, cuisine: pan, kcal: 90, protein_g: 5, carbs_g: 7, fat_g: 4.5, fibre_g: 0, gi: 30, prep_min: 3,
+                    ingredients: {milk: 150, turmeric: 1}}
+
+# ================================================================ BACKUP 1: outside / restaurant
+out_tiffin_pesarattu: {name: "Tiffin centre: pesarattu (1) + sambar", slots: [breakfast], kind: outside, kcal: 260, protein_g: 12, carbs_g: 36, fat_g: 7, fibre_g: 7, gi: 45, ask: "No upma filling, sambar not chutney"}
+out_cafe_chilla:   {name: "Cafe: besan chilla (2) + mint chutney", slots: [breakfast], kind: outside, kcal: 300, protein_g: 14, carbs_g: 36, fat_g: 10, fibre_g: 7, gi: 40, ask: "Less oil, no ketchup"}
+out_plain_dosa:    {name: "Plain thin dosa (no potato) + sambar", slots: [breakfast], kind: outside, kcal: 290, protein_g: 8, carbs_g: 42, fat_g: 9, fibre_g: 5, gi: 58, ask: "Skip potato masala and extra chutney"}
+out_sprouts_paneer_salad: {name: "Juice bar/cafe: sprouts-paneer salad bowl", slots: [breakfast, dinner], kind: outside, kcal: 220, protein_g: 14, carbs_g: 18, fat_g: 11, fibre_g: 6, gi: 25, ask: "No sweet dressing"}
+out_dal_tandoori:  {name: "Restaurant: dal tadka + 2 tandoori roti + green salad", slots: [lunch, dinner], kind: outside, kcal: 480, protein_g: 18, carbs_g: 66, fat_g: 14, fibre_g: 12, gi: 50, ask: "Less butter, no naan, salad first"}
+out_mini_meals:    {name: "South-Indian mini meals: ½ cup rice + sambar + rasam + poriyal + curd", slots: [lunch], kind: outside, kcal: 470, protein_g: 15, carbs_g: 64, fat_g: 12, fibre_g: 10, gi: 55, ask: "Skip papad, payasam, refill rice"}
+out_paneer_tikka_roti: {name: "Restaurant: paneer tikka (6 pcs) + 1 tandoori roti + salad", slots: [lunch, dinner], kind: outside, kcal: 420, protein_g: 26, carbs_g: 30, fat_g: 22, fibre_g: 6, gi: 35, ask: "No butter glaze, extra onion salad"}
+out_rajma_bowl:    {name: "Rajma-brown rice bowl (½ cup rice)", slots: [lunch], kind: outside, kcal: 470, protein_g: 17, carbs_g: 66, fat_g: 9, fibre_g: 14, gi: 45, ask: "Brown rice, half portion rice"}
+out_adai_avial:    {name: "Tiffin centre: adai (2) + avial", slots: [dinner], kind: outside, kcal: 400, protein_g: 17, carbs_g: 52, fat_g: 13, fibre_g: 10, gi: 42, ask: "No jaggery side"}
+out_roasted_chana: {name: "Shop: roasted chana pack (30 g) + green tea", slots: [mid_morning, snack], kind: outside, kcal: 130, protein_g: 6, carbs_g: 18, fat_g: 2, fibre_g: 6, gi: 28, ask: "Unsalted / lightly salted"}
+out_sprouts_stall: {name: "Stall: sprouts chaat (no sev/papdi)", slots: [mid_morning, snack], kind: outside, kcal: 140, protein_g: 8, carbs_g: 20, fat_g: 2, fibre_g: 5, gi: 30, ask: "No sweet chutney, no sev"}
+out_paneer_tikka_4: {name: "Restaurant: paneer tikka (4 pcs)", slots: [mid_morning, snack], kind: outside, kcal: 160, protein_g: 11, carbs_g: 4, fat_g: 11, fibre_g: 1, gi: 15, ask: "No butter glaze"}
+
+# ================================================================ BACKUP 2: milk / dairy based
+milk_oats_porridge: {name: "Toned milk (200 ml) + oats porridge (30 g), cinnamon, no sugar", slots: [breakfast], kind: milk, kcal: 230, protein_g: 11, carbs_g: 30, fat_g: 6, fibre_g: 4, gi: 50, prep_min: 8,
+                    ingredients: {milk: 200, oats: 30, cinnamon: 1}}
+hung_curd_bowl:    {name: "Hung-curd bowl (150 g) + chia + 5 almonds + ½ apple", slots: [breakfast], kind: milk, kcal: 230, protein_g: 13, carbs_g: 18, fat_g: 11, fibre_g: 5, gi: 30, prep_min: 5,
+                    ingredients: {curd: 250, chia: 5, almonds: 7, apple: 0.5}, note: "Hang curd in muslin overnight"}
+paneer_bhurji_buttermilk: {name: "Paneer bhurji (70 g) + 1 phulka + buttermilk", slots: [breakfast], kind: milk, kcal: 300, protein_g: 18, carbs_g: 22, fat_g: 16, fibre_g: 3, gi: 35, prep_min: 15,
+                    ingredients: {paneer: 70, multigrain_atta: 25, curd: 100, onion: 20, tomato: 30, oil: 3}}
+dahi_oats:         {name: "Dahi-oats (40 g oats in curd) with cucumber & tempering", slots: [breakfast], kind: milk, kcal: 250, protein_g: 12, carbs_g: 30, fat_g: 7, fibre_g: 4, gi: 45, prep_min: 8,
+                    ingredients: {oats: 40, curd: 150, cucumber: 50, oil: 2}}
+palak_paneer_2phulka: {name: "Palak paneer (100 g paneer) + 2 phulka", slots: [lunch], kind: milk, kcal: 470, protein_g: 24, carbs_g: 46, fat_g: 22, fibre_g: 7, gi: 40, prep_min: 30,
+                    ingredients: {paneer: 100, spinach: 150, multigrain_atta: 50, onion: 30, oil: 6}}
+curd_rice_sprouts: {name: "Curd rice (brown rice) with cucumber + sprouts", slots: [lunch], kind: milk, kcal: 420, protein_g: 15, carbs_g: 60, fat_g: 10, fibre_g: 6, gi: 50, prep_min: 20,
+                    ingredients: {brown_rice: 40, curd: 200, cucumber: 60, whole_moong: 20, oil: 3}}
+kadhi_brownrice:   {name: "Besan-curd kadhi + ½ cup brown rice + salad", slots: [lunch, dinner], kind: milk, kcal: 440, protein_g: 14, carbs_g: 58, fat_g: 14, fibre_g: 8, gi: 48, prep_min: 25,
+                    ingredients: {besan: 25, curd: 150, brown_rice: 30, cucumber: 80, oil: 6}}
+paneer_bhurji_raita_dinner: {name: "Paneer bhurji (80 g) + 2 phulka + raita", slots: [dinner], kind: milk, kcal: 440, protein_g: 24, carbs_g: 44, fat_g: 20, fibre_g: 6, gi: 40, prep_min: 20,
+                    ingredients: {paneer: 80, multigrain_atta: 50, curd: 100, onion: 30, tomato: 40, oil: 5}}
+palak_paneer_1phulka: {name: "Palak paneer (100 g paneer) + 1 phulka", slots: [lunch, dinner], kind: milk, kcal: 360, protein_g: 20, carbs_g: 24, fat_g: 22, fibre_g: 6, gi: 35, prep_min: 25,
+                    ingredients: {paneer: 100, spinach: 150, multigrain_atta: 25, onion: 30, oil: 5}}
+lassi_almonds:     {name: "Unsweetened lassi / buttermilk (250 ml) + 5 almonds", slots: [mid_morning, snack], kind: milk, kcal: 120, protein_g: 6, carbs_g: 9, fat_g: 6, fibre_g: 1, gi: 30, prep_min: 3,
+                    ingredients: {curd: 150, almonds: 7}}
+hung_curd_dip:     {name: "Hung-curd dip (100 g) with cucumber-carrot sticks", slots: [mid_morning, snack], kind: milk, kcal: 110, protein_g: 8, carbs_g: 10, fat_g: 4, fibre_g: 3, gi: 30, prep_min: 5,
+                    ingredients: {curd: 170, cucumber: 80, carrot: 50}}
+paneer_cubes:      {name: "Paneer cubes (50 g) with pepper & chaat masala", slots: [mid_morning, snack], kind: milk, kcal: 130, protein_g: 9, carbs_g: 2, fat_g: 10, fibre_g: 0, gi: 15, prep_min: 2,
+                    ingredients: {paneer: 50}}
+
+# ================================================================ BACKUP 3: nut salads
+nutty_sprout_salad: {name: "Nutty sprout salad: moong sprouts, 5 walnut halves, cucumber, lemon", slots: [breakfast], kind: nut_salad, kcal: 230, protein_g: 12, carbs_g: 22, fat_g: 11, fibre_g: 7, gi: 25, prep_min: 8,
+                    ingredients: {whole_moong: 40, walnuts: 15, cucumber: 80, lemon: 0.25}}
+peanut_chana_salad: {name: "Peanut-chana salad: boiled chana ½ cup, 15 peanuts, onion, tomato", slots: [breakfast], kind: nut_salad, kcal: 260, protein_g: 12, carbs_g: 28, fat_g: 10, fibre_g: 9, gi: 28, prep_min: 8,
+                    ingredients: {kala_chana: 40, peanuts: 15, onion: 20, tomato: 30, lemon: 0.25}}
+chickpea_walnut_salad: {name: "Chickpea-walnut-lettuce salad (olive oil-lemon) + 1 phulka", slots: [lunch], kind: nut_salad, kcal: 450, protein_g: 18, carbs_g: 52, fat_g: 18, fibre_g: 14, gi: 30, prep_min: 15,
+                    ingredients: {kabuli_chana: 45, lettuce: 60, cucumber: 80, walnuts: 15, olive_oil: 7, lemon: 0.5, multigrain_atta: 25}}
+peanut_sprout_paneer_bowl: {name: "Peanut-sprout-paneer salad bowl + 1 jowar roti", slots: [lunch], kind: nut_salad, kcal: 450, protein_g: 24, carbs_g: 40, fat_g: 20, fibre_g: 11, gi: 30, prep_min: 15,
+                    ingredients: {peanuts: 20, whole_moong: 30, paneer: 50, cucumber: 60, tomato: 40, jowar_flour: 30}}
+paneer_walnut_lettuce: {name: "Paneer-walnut-lettuce salad + 1 phulka", slots: [dinner, lunch], kind: nut_salad, kcal: 360, protein_g: 20, carbs_g: 26, fat_g: 22, fibre_g: 7, gi: 30, prep_min: 12,
+                    ingredients: {paneer: 60, walnuts: 12, lettuce: 80, cucumber: 60, olive_oil: 5, multigrain_atta: 25}}
+warm_chana_spinach: {name: "Warm chana-walnut-spinach salad + 1 phulka", slots: [dinner], kind: nut_salad, kcal: 380, protein_g: 17, carbs_g: 42, fat_g: 16, fibre_g: 12, gi: 30, prep_min: 15,
+                    ingredients: {kabuli_chana: 40, spinach: 100, walnuts: 12, olive_oil: 5, multigrain_atta: 25}}
+mixed_nuts:        {name: "Mixed nuts (20 g: almond, walnut, peanut) + cucumber", slots: [mid_morning, snack], kind: nut_salad, kcal: 130, protein_g: 4, carbs_g: 6, fat_g: 11, fibre_g: 3, gi: 15, prep_min: 1,
+                    ingredients: {almonds: 7, walnuts: 6, peanuts: 7, cucumber: 100}}
+peanut_tomato_chaat: {name: "Peanut-tomato-onion chaat", slots: [mid_morning, snack], kind: nut_salad, kcal: 160, protein_g: 8, carbs_g: 10, fat_g: 11, fibre_g: 4, gi: 15, prep_min: 5,
+                    ingredients: {peanuts: 25, tomato: 40, onion: 20, lemon: 0.25}}
+
+# ================================================================ BACKUP 4: fresh vegetables (asparagus, lettuce, broccoli, zucchini)
+zucchini_paneer_scramble: {name: "Zucchini-paneer scramble (80 g paneer) + 1 multigrain toast", slots: [breakfast], kind: fresh_veg, kcal: 300, protein_g: 18, carbs_g: 20, fat_g: 17, fibre_g: 4, gi: 35, prep_min: 12,
+                    ingredients: {zucchini: 150, paneer: 80, multigrain_bread: 1, oil: 4}}
+broccoli_besan_chilla: {name: "Broccoli-besan chilla (2)", slots: [breakfast], kind: fresh_veg, kcal: 280, protein_g: 14, carbs_g: 32, fat_g: 10, fibre_g: 8, gi: 35, prep_min: 15,
+                    ingredients: {besan: 55, broccoli: 80, onion: 20, oil: 5}}
+tofu_greens_stirfry: {name: "Stir-fried broccoli, zucchini & asparagus with tofu (100 g) + ½ cup brown rice", slots: [lunch], kind: fresh_veg, kcal: 430, protein_g: 22, carbs_g: 46, fat_g: 16, fibre_g: 9, gi: 45, prep_min: 20,
+                    ingredients: {tofu: 100, broccoli: 100, zucchini: 100, asparagus: 60, brown_rice: 30, oil: 7}}
+lettuce_rajma_wraps: {name: "Lettuce wraps with spiced rajma & paneer (4 wraps)", slots: [lunch], kind: fresh_veg, kcal: 420, protein_g: 22, carbs_g: 38, fat_g: 18, fibre_g: 13, gi: 30, prep_min: 15,
+                    ingredients: {lettuce: 100, rajma: 35, paneer: 60, onion: 20, tomato: 40, oil: 4}}
+grilled_veg_paneer: {name: "Grilled zucchini, broccoli & asparagus with paneer (80 g) + 1 multigrain roti", slots: [dinner, lunch], kind: fresh_veg, kcal: 380, protein_g: 21, carbs_g: 28, fat_g: 20, fibre_g: 8, gi: 35, prep_min: 20,
+                    ingredients: {zucchini: 100, broccoli: 100, asparagus: 60, paneer: 80, multigrain_atta: 25, oil: 5}}
+tofu_lettuce_soup: {name: "Tofu-lettuce stir fry + clear vegetable soup", slots: [dinner], kind: fresh_veg, kcal: 300, protein_g: 20, carbs_g: 18, fat_g: 16, fibre_g: 7, gi: 25, prep_min: 15,
+                    ingredients: {tofu: 120, lettuce: 80, mixed_veg: 100, oil: 5}}
+lettuce_paneer_salad: {name: "Lettuce-cucumber-cherry tomato salad with 30 g paneer", slots: [mid_morning, snack], kind: fresh_veg, kcal: 100, protein_g: 6, carbs_g: 6, fat_g: 6, fibre_g: 3, gi: 15, prep_min: 5,
+                    ingredients: {lettuce: 60, cucumber: 60, tomato: 40, paneer: 30}}
+sesame_zucchini_broccoli: {name: "Sautéed zucchini & broccoli with sesame", slots: [mid_morning, snack], kind: fresh_veg, kcal: 90, protein_g: 4, carbs_g: 8, fat_g: 5, fibre_g: 4, gi: 15, prep_min: 8,
+                    ingredients: {zucchini: 80, broccoli: 80, sesame: 3, oil: 3}}

@@ -1,0 +1,44 @@
+# Daily nutrition bands (validator fails the build if any day is outside). Adjust with your doctor/dietitian.
+nutrition:
+  kcal: [1550, 1800]
+  carbs_g: [180, 210]
+  protein_g_min: 65
+  fibre_g_min: 30
+
+# Backup selection rule: a backup must not carry more carbs than the primary dish (+10%).
+backup_max_carb_ratio: 1.10
+
+# Sugar targets, mg/dL (common ADA-style ranges; your doctor may set different ones)
+sugar:
+  hypo_below: 70
+  fasting: [80, 130]
+  post_meal_max: 180        # 2 h after a meal
+  no_exercise_below: 100
+  no_exercise_above: 250
+
+cycle_days: 15
+start_date: 2026-12-01      # Day 1. Override with env ROSTER_START_DATE=YYYY-MM-DD
+timezone: Asia/Kolkata
+
+# Alert slots: time (24 h, local timezone) and which meal slot(s) they talk about.
+alerts:
+  wake:             {time: "06:30", meal: early,       sugar_check: fasting}
+  breakfast:        {time: "07:45", meal: breakfast}
+  mid_morning:      {time: "11:00", meal: mid_morning}
+  lunch:            {time: "13:00", meal: lunch}
+  post_lunch_check: {time: "15:00", sugar_check: post_lunch}
+  snack_workout:    {time: "17:30", meal: snack, workout: true}
+  dinner:           {time: "20:00", meal: dinner}
+  night_check:      {time: "22:00", meal: bedtime, sugar_check: post_dinner, preview_tomorrow: true}
+
+# Monthly grocery list + workbook, sent as an ntfy attachment on this day of the month
+monthly_grocery: {day: 1, time: "09:00"}
+
+# Weekly sugar summary + trend card (weekday 0=Mon .. 6=Sun). Sent only if readings were logged that week.
+weekly_trend: {weekday: 6, time: "21:00"}
+
+safety:
+  - "Values are approximate. This plan is general guidance, not medical advice. Review it with your doctor, especially if you take insulin or sulfonylureas (risk of low sugar)."
+  - "If sugar < 70 mg/dL: take 15 g fast sugar (3-4 glucose tablets or ½ glass juice), re-check in 15 min, repeat if still low."
+  - "Do not exercise if sugar is below 100 or above 250 mg/dL."
+  - "Seek medical help for repeated lows, readings above 300 mg/dL, or symptoms like confusion, vomiting or blurred vision."

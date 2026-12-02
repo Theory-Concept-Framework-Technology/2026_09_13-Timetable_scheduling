@@ -1,0 +1,24 @@
+# Production stack for the 1 GB DigitalOcean droplet (~65 MB): one worker that sends Telegram cards and reads replies.
+# Deployed by the Jenkinsfile (it exports the variables below from Jenkins credentials), project name "diet":
+#     docker compose -p diet -f docker-compose.prod.yml up -d --build
+# No published ports: the worker only makes outbound HTTPS calls to api.telegram.org.
+services:
+  roster:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: diet-roster:${IMAGE_TAG:-latest}
+    environment:
+      TZ: Asia/Kolkata
+      ROSTER_CHANNELS: telegram
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?set TELEGRAM_CHAT_ID}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      TELEGRAM_SILENT_MEALS: ${TELEGRAM_SILENT_MEALS:-false}
+      ROSTER_START_DATE: ${ROSTER_START_DATE:-}
+    volumes: [roster-data:/data]                    # sent-alert state, sugar log and status page survive redeploys
+    restart: unless-stopped
+    mem_limit: 128m
+
+volumes:
+  roster-data:
