@@ -17,7 +17,8 @@ COPY roster/roster ./roster/roster
 RUN pip install "./roster[cards]" && rm -rf /build
 
 RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown app:app /data
-COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 755 /usr/local/bin/entrypoint.sh
 
 USER app
 WORKDIR /data
