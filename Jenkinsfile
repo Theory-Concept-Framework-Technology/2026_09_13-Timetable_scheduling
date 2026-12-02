@@ -104,7 +104,7 @@ pipeline {
         }
         script {
           if (params.SEND_TEST) {
-            sh 'docker exec diet-roster-1 python -m roster telegram-test'
+            sh """docker exec diet-roster-1 sh -c 'if [ "\$TELEGRAM_CHAT_ID" = 0 ]; then echo "SEND_TEST skipped: chat id is still 0. Run telegram-whoami, update diet-telegram-chat-id, then rebuild."; else python -m roster telegram-test; fi'"""
           }
         }
       }
