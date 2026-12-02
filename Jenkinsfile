@@ -65,9 +65,9 @@ pipeline {
             case "$TELEGRAM_BOT_TOKEN" in [0-9]*:*) ;; *) echo "diet-telegram-token does not look like a BotFather token (123456789:AAH...)"; exit 1 ;; esac
             case "$TELEGRAM_CHAT_ID" in -[0-9]*|[0-9]*) ;; *) echo "diet-telegram-chat-id must be a number (negative for groups)"; exit 1 ;; esac
 
-            export TELEGRAM_ALLOWED_USER_IDS="${ALLOWED_USER_IDS}"
-            export TELEGRAM_SILENT_MEALS="${SILENT_MEALS}"
-            export ROSTER_START_DATE="${START_DATE}"
+            export TELEGRAM_ALLOWED_USER_IDS="${ALLOWED_USER_IDS:-}"
+            export TELEGRAM_SILENT_MEALS="${SILENT_MEALS:-false}"
+            export ROSTER_START_DATE="${START_DATE:-}"
 
             ${COMPOSE} config --quiet
             set -x
